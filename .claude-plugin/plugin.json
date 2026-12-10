@@ -1,0 +1,20 @@
+{
+  "name": "receipts",
+  "version": "0.1.0",
+  "description": "Skills that make agents show their receipts: a Stop hook that blocks done on red checks, a waiter that wakes the session when CI finishes, eval-driven skill tuning, and more.",
+  "author": {
+    "name": "Wesley Smith",
+    "url": "https://github.com/wesleysmyth"
+  },
+  "homepage": "https://github.com/wesleysmyth/receipts",
+  "repository": "https://github.com/wesleysmyth/receipts",
+  "license": "MIT",
+  "keywords": [
+    "quality-gate",
+    "stop-hook",
+    "monitor",
+    "evals",
+    "skills",
+    "verification"
+  ]
+}

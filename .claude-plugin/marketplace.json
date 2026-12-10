@@ -1,0 +1,15 @@
+{
+  "name": "wesleysmyth",
+  "description": "Claude Code skills that make agents show their receipts.",
+  "owner": {
+    "name": "Wesley Smith",
+    "url": "https://github.com/wesleysmyth"
+  },
+  "plugins": [
+    {
+      "name": "receipts",
+      "source": "./",
+      "description": "Claude Code skills that make agents show their receipts."
+    }
+  ]
+}

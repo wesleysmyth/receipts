@@ -4,6 +4,22 @@ Claude Code skills that make agents show their receipts.
 
 Coding agents say "done" before the work is. These skills replace "trust me" with checks: a hook that will not let a turn end on red tests, a waiter that wakes a session when CI actually finishes, a loop that measures a skill before and after every edit, and a habit of writing down how a hard problem got solved. [STANDARDS.md](STANDARDS.md) is the philosophy on one page; the skills are how it gets enforced.
 
+## What it looks like
+
+Asked only for a docstring, Haiku wrote one, said it was done, and hit the gate:
+
+```text
+  Stop hook feedback:
+  quality-gate: checks failing - fix before stopping, or run /quality-gate off.
+  FAIL: test_twenty_percent_off (test_pricing.PricingTest.test_twenty_percent_off)
+  AssertionError: -950 != 40
+
+● The test expects `apply_discount(50, 20)` to return `40`, so `percent` is a
+  whole-number percentage. [...] I'll fix the function to match the test.
+```
+
+It fixed the bug, and the turn ended only after the hook re-ran the tests green. [examples/quality-gate-demo](examples/quality-gate-demo/) has the project, the exact command, and a second run where the model stopped to ask instead.
+
 ## The skills
 
 | Skill | What it does | Reach for it when |
@@ -17,14 +33,29 @@ Coding agents say "done" before the work is. These skills replace "trust me" wit
 
 ## Install
 
-Copy (or symlink) the skills you want into your user skills folder, or into `<repo>/.claude/skills/` to scope them to one project:
+As a Claude Code plugin (all six skills, updates with `claude plugin update`):
+
+```bash
+claude plugin install receipts --marketplace wesleysmyth/receipts
+```
+
+Plugin skills are namespaced: `/receipts:monitor`, `/receipts:quality-gate init`.
+
+With the [skills](https://skills.sh) CLI, picking only the ones you want:
+
+```bash
+npx skills add wesleysmyth/receipts            # interactive
+npx skills add wesleysmyth/receipts -s monitor # just one
+```
+
+Or copy by hand, into `~/.claude/skills/` or `<repo>/.claude/skills/` to scope a skill to one project:
 
 ```bash
 git clone https://github.com/wesleysmyth/receipts.git
 cp -R receipts/skills/monitor ~/.claude/skills/
 ```
 
-Then invoke them by name in a new session: `/monitor`, `/skill-forge research-tree`, `/quality-gate init`. quality-gate sets `disable-model-invocation`, so it runs only when you type it.
+Installed with the CLI or by hand, they are invoked by name in a new session: `/monitor`, `/skill-forge research-tree`, `/quality-gate init`. quality-gate sets `disable-model-invocation`, so it runs only when you type it.
 
 Requirements: `monitor` needs Python 3 (standard library only) and tmux for its `nudge` mode. `quality-gate` uses `jq` to merge hook settings. Nothing else.
 
