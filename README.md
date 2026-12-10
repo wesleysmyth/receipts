@@ -51,6 +51,10 @@ python3 -m unittest skills/monitor/test_monitor.py
 
 Six end-to-end tests drive the real script: every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server.
 
+## Questions
+
+Ask in [Discussions Q&A](https://github.com/wesleysmyth/receipts/discussions/categories/q-a). Bugs go in [issues](https://github.com/wesleysmyth/receipts/issues).
+
 ## License
 
 [MIT](LICENSE)
