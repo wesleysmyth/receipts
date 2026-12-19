@@ -1,6 +1,6 @@
 ---
 name: quality-gate
-description: Scaffold a deterministic per-project quality gate - a Stop hook that blocks ending the turn while project checks fail, sentinel-toggled for goal runs and autonomous work. Hooks enforce at 100 percent; instructions land at about 70.
+description: Scaffold a deterministic per-project quality gate - a Stop hook that blocks ending the turn while project checks fail, sentinel-toggled for goal runs and autonomous work. A hook runs every time; an instruction can be skipped.
 disable-model-invocation: true
 ---
 

@@ -4,7 +4,7 @@ These rules encode frontier-model discipline as checks any model tier can apply.
 
 ## Proof of Work
 
-1. **Audit every progress claim against a tool result from this session.** Report only work you can point to evidence for. **Why:** this pattern measurably eliminates fabricated status reports on every model tier.
+1. **Audit every progress claim against a tool result from this session.** Report only work you can point to evidence for. **Why:** a claim tied to a tool result can be checked; a claim from memory cannot.
 2. **Done requires pasted evidence: the green run, the command output, the diff.** A claim without pasted output is a plan, not a result.
 3. **Paste failing output in full before proposing the next step.** Error text is data; summarizing it loses the signal.
 
