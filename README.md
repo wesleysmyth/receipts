@@ -20,6 +20,8 @@ Asked only for a docstring, Haiku wrote one, said it was done, and hit the gate:
 
 It fixed the bug, and the turn ended only after the hook re-ran the tests green. [examples/quality-gate-demo](examples/quality-gate-demo/) has the project, the exact command, and a second run where the model stopped to ask instead.
 
+Claude Code's own [`/goal`](https://code.claude.com/docs/en/goal#how-evaluation-works) also keeps a session working, but it is judged by a model that "can only judge what Claude has already surfaced in the conversation". The gate runs your checks itself, so a claim of done cannot end a turn while they fail. It is the deterministic layer under a goal, not a replacement for one.
+
 ## The skills
 
 | Skill | What it does | Reach for it when |
