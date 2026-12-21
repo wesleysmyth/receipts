@@ -352,6 +352,7 @@ Every experiment writes one record to the JSONL log. The first line of the log i
 {
   "run": 5,
   "commit": "abc1234",
+  "head": "abc1234",
   "training_score": 0.82,
   "holdout_score": 0.75,
   "structural_score": 1.0,
@@ -371,7 +372,8 @@ Every experiment writes one record to the JSONL log. The first line of the log i
 | Field | Description |
 |-------|-------------|
 | `run` | Experiment number (1-indexed) |
-| `commit` | Git commit hash for this version of the skill |
+| `commit` | Git commit hash for this version of the skill (the scored experiment) |
+| `head` | Branch HEAD after the keep/discard decision: same as `commit` on keep and baseline, the revert commit on discard. `--resume` compares git HEAD with this |
 | `training_score` | Aggregate training score (0.0–1.0) |
 | `holdout_score` | Aggregate holdout score (0.0–1.0) |
 | `structural_score` | STRUCTURAL layer score (0.0–1.0) |

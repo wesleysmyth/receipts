@@ -260,6 +260,8 @@ On **DISCARD**: `git revert HEAD --no-edit` — this preserves history (the expe
 
 Record to JSONL and worklog regardless of outcome. Both kept and discarded experiments are valuable data — discards teach you what doesn't work, which narrows the hypothesis space for the next iteration.
 
+Set the record's `head` to the branch HEAD after the decision: the experiment commit on KEEP, the revert commit on DISCARD. `--resume` checks git against `head`, because after a discard `commit` names the reverted experiment.
+
 **8. Check guard rails**
 
 Evaluate all 6 guard conditions (see Step 1.4). If any guard fires, pause the loop and present findings for human decision before continuing.
@@ -387,8 +389,8 @@ When invoked with `--resume`, reconstruct state from persistent artifacts:
 1. **Read `skill-forge-state.jsonl`** — recover experiment history, current best score, run count
 2. **Read `skill-forge-evals.md`** — recover the training eval checklist and scenarios
 3. **Read `skill-forge-worklog.md`** — recover narrative context and next hypothesis
-4. **Verify git state** — confirm `skill-forge/{skill-name}` branch exists, HEAD commit matches last JSONL entry's commit hash
-5. **Conflict detection** — if JSONL records a commit hash that doesn't match git HEAD (interrupted mid-commit), warn user and offer: reconcile (trust git state) or rollback (revert to last JSONL-confirmed commit)
+4. **Verify git state** — confirm `skill-forge/{skill-name}` branch exists and git HEAD equals the last JSONL entry's `head` (the branch state after its keep or discard). Logs written before `head` existed: a `keep` or `baseline` entry matches when HEAD equals its `commit`; a `discard` entry matches when HEAD is the revert of its `commit`.
+5. **Conflict detection** — if HEAD doesn't match (interrupted mid-experiment, e.g. an experiment committed but never logged), warn user and offer: reconcile (trust git state) or rollback (`git revert --no-edit <head>..HEAD`, which returns the files to the last logged state and keeps the history). Never roll back to `commit` of a discard entry: that restores the discarded change.
 6. **Resume from next iteration** — continue the experiment loop from `last_run + 1`
 
 Across sessions: the JSONL + worklog + evals files provide complete state. A new Claude session can pick up exactly where the previous one left off. Holdout evals remain in their separate file, scored by subagent as before.

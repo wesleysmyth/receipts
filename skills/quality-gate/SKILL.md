@@ -31,7 +31,8 @@ Prose asks a model to verify; a Stop hook makes stopping impossible until checks
    [ -f "$root/.claude/gate-on" ] || exit 0
    cd "$root" || exit 0
    log="$(mktemp)"
-   if ! <CHECK_COMMAND> >"$log" 2>&1; then
+   # Braces: `!` and the redirect must cover the whole check chain, not just its first command.
+   if ! { <CHECK_COMMAND>; } >"$log" 2>&1; then
      echo "quality-gate: checks failing - fix before stopping, or run /quality-gate off." >&2
      tail -40 "$log" >&2
      rm -f "$log"
