@@ -52,12 +52,13 @@ Or copy by hand, into `~/.claude/skills/` or `<repo>/.claude/skills/` to scope a
 
 ```bash
 git clone https://github.com/wesleysmyth/receipts.git
+mkdir -p ~/.claude/skills
 cp -R receipts/skills/monitor ~/.claude/skills/
 ```
 
 Installed with the CLI or by hand, they are invoked by name in a new session: `/monitor`, `/skill-forge research-tree`, `/quality-gate init`. quality-gate sets `disable-model-invocation`, so it runs only when you type it.
 
-Requirements: `monitor` needs Python 3 (standard library only) and tmux for its `nudge` mode. `quality-gate` uses `jq` to merge hook settings. Nothing else.
+Requirements: `monitor` needs Python 3 (standard library only) on macOS, Linux or WSL, and tmux for its `nudge` mode. `quality-gate` uses `jq` to merge hook settings. Nothing else.
 
 ## A real run: skill-forge on research-tree
 
