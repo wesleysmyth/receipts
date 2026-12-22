@@ -50,6 +50,14 @@ npx skills add wesleysmyth/receipts            # interactive
 npx skills add wesleysmyth/receipts -s monitor # just one
 ```
 
+As a [Gemini CLI](https://github.com/google-gemini/gemini-cli) extension:
+
+```bash
+gemini extensions install https://github.com/wesleysmyth/receipts
+```
+
+Then ask for the quality gate in words. It has [its own Gemini CLI hook](skills/quality-gate/references/gemini-cli.md), tested in Gemini CLI 0.74.1 with a scripted stand-in for the model. The other five skills were written for Claude Code and haven't been tried with Gemini.
+
 Or copy by hand, into `~/.claude/skills/` or `<repo>/.claude/skills/` to scope a skill to one project:
 
 ```bash

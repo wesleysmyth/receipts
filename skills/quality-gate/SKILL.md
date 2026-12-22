@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Prose asks a model to verify; a Stop hook makes stopping impossible until checks pass. This skill wires that gate into the CURRENT project only - global hooks stay untouched.
 
+In Gemini CLI, follow [references/gemini-cli.md](references/gemini-cli.md) instead: the hook event, the paths and the limit on blocked turns are different.
+
 ## Modes
 
 | Invocation | Effect |
@@ -72,6 +74,7 @@ Prose asks a model to verify; a Stop hook makes stopping impossible until checks
 
 - Non-code projects or repos without a real check command.
 - As a global hook. Per-project opt-in only.
+- As protection from an agent that would tamper with it. The gate catches forgetting. An agent that can edit the project can also delete or empty `gate-on` (in Gemini CLI that resets the block count) or change the hook, and nothing here stops that.
 
 ## Quick Reference
 

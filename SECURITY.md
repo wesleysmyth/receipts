@@ -6,14 +6,14 @@ Use [Report a vulnerability](https://github.com/wesleysmyth/receipts/security/ad
 
 ## What it runs on your machine
 
-Five of the six skills are Markdown instructions. `monitor` adds one Python script and its tests. The plugin registers no hooks and no MCP servers, and no skill sets `allowed-tools`, so none of them pre-approves a tool. Your usual permission prompts apply, with two things to know first:
+Five of the six skills are Markdown instructions. `monitor` adds one Python script and its tests. The plugin and the Gemini CLI extension register no hooks and no MCP servers, and no skill sets `allowed-tools`, so none of them pre-approves a tool. Your usual permission prompts apply, with two things to know first:
 
-- Once `quality-gate` is set up, its hook runs your checks without asking, like every Claude Code hook.
+- Once `quality-gate` is set up, its hook runs your checks without asking, like every Claude Code or Gemini CLI hook.
 - Approving one `monitor` command approves every repeat of the check inside it, until the monitor ends.
 
 | Skill | What it runs | What it writes |
 |---|---|---|
-| quality-gate | Your project's own check command, from a Stop hook, each time a turn ends. Without `.claude/gate-on` the hook exits before running anything | This project only: `.claude/hooks/require-green.sh`, a Stop entry in `.claude/settings.json`, the `.claude/gate-on` switch, a `.gitignore` line |
+| quality-gate | Your project's own check command, from a Stop hook (AfterAgent in Gemini CLI), each time a turn ends. Without its `gate-on` file the hook exits before running anything | This project only: `.claude/hooks/require-green.sh`, a Stop entry in `.claude/settings.json`, the `.claude/gate-on` switch, a `.gitignore` line. In Gemini CLI, the same files under `.gemini/`, with an AfterAgent entry |
 | monitor | `monitor.py`, in the background: the check command your agent writes, through `/bin/sh` (every 60 seconds by default), and `ps`. In `nudge` mode it detaches, and uses `tmux` to type one line into its own pane | `~/.local/state/monitor/`, a directory only you can open: the check, its last line of output, the label, resume text, working directory, host name and the full command line of any process it guards, as plain JSON, plus a log per nudge. Records stay until you delete them |
 | skill-forge | Scoring subagents, and `git` commits and reverts on a `skill-forge/<name>` branch | The skill you point it at, with a `.baseline` copy, evals, a JSONL log, a worklog and a summary next to it |
 | research-tree | Research subagents, with whatever tools your session gives them | The finished plan, usually `tasks/<project>-plan.md`, and git worktrees when a branch needs to read your code |
@@ -34,9 +34,9 @@ Pattern scanners flag some of these skills. [SkillSpector](https://github.com/NV
 
 | Skill | Risk score | Verdict | What it matched |
 |---|---|---|---|
+| quality-gate | 62 | DO NOT INSTALL | `rm` of its own switch file, three times; and it could not parse the hook's path in the Gemini CLI settings example |
 | monitor | 57 | DO NOT INSTALL | It starts processes, writes its state files, passes the environment to its detached copy, and declares no tool scope. Its tests start processes and pass the environment on too. A background waiter needs the first three. The scope is left out because in Claude Code `allowed-tools` pre-approves tools |
 | skill-forge | 37 | CAUTION | `git reset --hard`, in a sentence about avoiding it; the phrases "Resume previous session" and "without checking"; an example path to another skill |
-| quality-gate | 31 | CAUTION | `rm` of its own switch file, twice |
 | workspace-standards | 21 | CAUTION | A mention of `.claude/rules/` |
 | research-tree, extract-approach | 0 | SAFE | Nothing |
 
