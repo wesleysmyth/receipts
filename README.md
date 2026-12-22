@@ -2,7 +2,7 @@
 
 Claude Code skills that make agents show their receipts.
 
-Coding agents say "done" before the work is. These skills replace "trust me" with checks: a hook that will not let a turn end on red tests, a waiter that wakes a session when CI actually finishes, a loop that measures a skill before and after every edit, and a habit of writing down how a hard problem got solved. [STANDARDS.md](STANDARDS.md) is the philosophy on one page; the skills are how it gets enforced.
+Coding agents say "done" before the work is. These skills replace "trust me" with checks: a hook that blocks a turn from ending on red tests, up to 8 times, a waiter that wakes a session when CI actually finishes, a loop that measures a skill before and after every edit, and a habit of writing down how a hard problem got solved. [STANDARDS.md](STANDARDS.md) is the philosophy on one page; the skills are how it gets enforced.
 
 ## What it looks like
 
@@ -20,13 +20,13 @@ Asked only for a docstring, Haiku wrote one, said it was done, and hit the gate:
 
 It fixed the bug, and the turn ended only after the hook re-ran the tests green. [examples/quality-gate-demo](examples/quality-gate-demo/) has the project, the exact command, and a second run where the model stopped to ask instead.
 
-Claude Code's own [`/goal`](https://code.claude.com/docs/en/goal#how-evaluation-works) also keeps a session working, but it is judged by a model that "can only judge what Claude has already surfaced in the conversation". The gate runs your checks itself, so a claim of done cannot end a turn while they fail. It is the deterministic layer under a goal, not a replacement for one.
+Claude Code's own [`/goal`](https://code.claude.com/docs/en/goal#how-evaluation-works) also keeps a session working, but it is judged by a model that "can only judge what Claude has already surfaced in the conversation". The gate runs your checks itself and blocks the turn from ending while they fail, up to 8 times, whatever the model claims. It is the deterministic layer under a goal, not a replacement for one.
 
 ## The skills
 
 | Skill | What it does | Reach for it when |
 |---|---|---|
-| [quality-gate](skills/quality-gate/SKILL.md) | Scaffolds a per-project Stop hook that blocks ending the turn while your checks fail, toggled by a sentinel file | You want "tests pass" enforced, not requested |
+| [quality-gate](skills/quality-gate/SKILL.md) | Scaffolds a per-project Stop hook that blocks ending the turn while your checks fail, toggled by a sentinel file. Lets go after 8 blocks in one turn, after telling the agent to say the work is not done | You want "tests pass" enforced, not requested |
 | [monitor](skills/monitor/SKILL.md) | Arms a detached waiter on one thing (a CI run, a PR state, a file, a process, a time) and wakes the session when it happens, even after the session went idle. Ships a tested helper, `monitor.py` | The next step depends on something outside the session |
 | [skill-forge](skills/skill-forge/SKILL.md) | Tunes a skill the way you would tune a model: pulls binary evals out of the skill's own text, scores three layers (structural, behavioral dry run, adversarial), changes one thing at a time, keeps only improvements, and catches overfitting with hidden holdout evals | A skill works, but you cannot tell whether your edits make it better |
 | [research-tree](skills/research-tree/SKILL.md) | Splits a big question into 4 to 8 independent research branches, runs them in parallel, and merges them into one opinionated plan with a "what not to do" section | A decision spans several domains |
@@ -58,6 +58,15 @@ gemini extensions install https://github.com/wesleysmyth/receipts
 
 Then ask for the quality gate in words. It has [its own Gemini CLI hook](skills/quality-gate/references/gemini-cli.md), tested in Gemini CLI 0.74.1 with a scripted stand-in for the model. The other five skills were written for Claude Code and haven't been tried with Gemini.
 
+As a [GitHub Copilot CLI](https://github.com/github/copilot-cli) plugin:
+
+```bash
+copilot plugin marketplace add wesleysmyth/receipts
+copilot plugin install receipts@wesleysmyth
+```
+
+Then type `/receipts:quality-gate init` in a session. One hook gates both Claude Code and Copilot CLI, tested in Copilot CLI 1.0.129 with the same kind of stand-in. A Stop hook that blocks with exit code 2 does not carry over: Copilot CLI runs it from `.claude/settings.json`, prints the failure and ends the turn anyway. The other five skills haven't been tried with Copilot.
+
 Or copy by hand, into `~/.claude/skills/` or `<repo>/.claude/skills/` to scope a skill to one project:
 
 ```bash
@@ -68,7 +77,7 @@ cp -R receipts/skills/monitor ~/.claude/skills/
 
 Installed with the CLI or by hand, they are invoked by name in a new session: `/monitor`, `/skill-forge research-tree`, `/quality-gate init`. quality-gate sets `disable-model-invocation`, so it runs only when you type it.
 
-Requirements: `monitor` needs Python 3 (standard library only) on macOS, Linux or WSL, and tmux for its `nudge` mode. `quality-gate` uses `jq` to merge hook settings. Nothing else.
+Requirements: `monitor` needs Python 3 (standard library only) on macOS, Linux or WSL, and tmux for its `nudge` mode. `quality-gate` uses `jq` to merge hook settings and to hand the failure back to the agent. Nothing else.
 
 Installing registers no hooks and pre-approves no tools. [SECURITY.md](SECURITY.md) lists what each skill runs and writes once you use it, and why a skill scanner flags some of them.
 

@@ -8,12 +8,12 @@ Use [Report a vulnerability](https://github.com/wesleysmyth/receipts/security/ad
 
 Five of the six skills are Markdown instructions. `monitor` adds one Python script and its tests. The plugin and the Gemini CLI extension register no hooks and no MCP servers, and no skill sets `allowed-tools`, so none of them pre-approves a tool. Your usual permission prompts apply, with two things to know first:
 
-- Once `quality-gate` is set up, its hook runs your checks without asking, like every Claude Code or Gemini CLI hook.
+- Once `quality-gate` is set up, its hook runs your checks without asking, like every Claude Code, Copilot CLI or Gemini CLI hook.
 - Approving one `monitor` command approves every repeat of the check inside it, until the monitor ends.
 
 | Skill | What it runs | What it writes |
 |---|---|---|
-| quality-gate | Your project's own check command, from a Stop hook (AfterAgent in Gemini CLI), each time a turn ends. Without its `gate-on` file the hook exits before running anything | This project only: `.claude/hooks/require-green.sh`, a Stop entry in `.claude/settings.json`, the `.claude/gate-on` switch, a `.gitignore` line. In Gemini CLI, the same files under `.gemini/`, with an AfterAgent entry |
+| quality-gate | Your project's own check command, from a Stop hook (AfterAgent in Gemini CLI), each time a turn ends. Without its `gate-on` file the hook exits before running anything | This project only: `.claude/hooks/require-green.sh`, a Stop entry in `.claude/settings.json`, the `.claude/gate-on` switch (the hook keeps its block count in it), a `.gitignore` line. In Gemini CLI, the same files under `.gemini/`, with an AfterAgent entry |
 | monitor | `monitor.py`, in the background: the check command your agent writes, through `/bin/sh` (every 60 seconds by default), and `ps`. In `nudge` mode it detaches, and uses `tmux` to type one line into its own pane | `~/.local/state/monitor/`, a directory only you can open: the check, its last line of output, the label, resume text, working directory, host name and the full command line of any process it guards, as plain JSON, plus a log per nudge. Records stay until you delete them |
 | skill-forge | Scoring subagents, and `git` commits and reverts on a `skill-forge/<name>` branch | The skill you point it at, with a `.baseline` copy, evals, a JSONL log, a worklog and a summary next to it |
 | research-tree | Research subagents, with whatever tools your session gives them | The finished plan, usually `tasks/<project>-plan.md`, and git worktrees when a branch needs to read your code |

@@ -7,14 +7,13 @@ A two-file project with a real bug and the hook that `/quality-gate init` writes
 ```bash
 cd examples/quality-gate-demo
 touch .claude/gate-on        # arm the gate
-CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=4 \
 claude -p "Add a one-line docstring to apply_discount in pricing.py." \
   --model haiku --setting-sources project --permission-mode acceptEdits \
   --allowedTools Read Edit "Bash(python3:*)" "Bash(tail:*)"
 git checkout -- pricing.py   # reset for the next run
 ```
 
-`--setting-sources project` keeps your own user-level hooks out of the run, so only this project's Stop hook fires. To see the hook on its own, run `./.claude/hooks/require-green.sh; echo $?` with and without `.claude/gate-on`: it exits 2 with the failing test while the gate is armed, and 0 when it is not.
+`--setting-sources project` keeps your own user-level hooks out of the run, so only this project's Stop hook fires. To see the hook on its own, run `./.claude/hooks/require-green.sh; echo $?` with and without `.claude/gate-on`: while the gate is armed it prints a block decision with the failing test, and nothing when it is not.
 
 ## What happened when we ran it
 
@@ -43,4 +42,6 @@ Excerpt from a real run (Haiku, December 2026), trimmed for length:
 
 The agent's last message said it had not run the test itself. The turn still ended green: the Stop hook ran the tests before allowing the stop, and they passed. That is the point of the gate. The check runs whether or not the model remembers to.
 
-A second run went differently. The model ran the tests on its own, saw the failure, and refused to guess between fixing the function and fixing the test, so it asked. The gate blocked every attempt to stop until the block cap (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=4` here) ended the loop, and no message claimed the work was done. When the right fix needs a human decision, that is the behavior you want, and it is why the block cap exists.
+A second run went differently. The model ran the tests on its own, saw the failure, and refused to guess between fixing the function and fixing the test, so it asked. The gate blocked every attempt to stop until the block cap (4 in that run) ended the loop, and no message claimed the work was done. When the right fix needs a human decision, that is the behavior you want, and it is why the block cap exists.
+
+Both runs used an earlier version of the hook, which blocked with exit code 2 and left the cap to Claude Code. The current one blocks with JSON, so it also works in Copilot CLI, and lets go by itself after 8 blocks in one turn. The model sees the same message plus the block count and, on the last block, an instruction to say the work is not done.
