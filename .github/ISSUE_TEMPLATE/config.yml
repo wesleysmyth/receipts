@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/wesleysmyth/receipts/discussions/new?category=q-a
+    about: How to install, set up or use a skill. Answers in Q&A stay findable for the next person.
