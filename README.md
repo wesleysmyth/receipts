@@ -62,6 +62,8 @@ Installed with the CLI or by hand, they are invoked by name in a new session: `/
 
 Requirements: `monitor` needs Python 3 (standard library only) on macOS, Linux or WSL, and tmux for its `nudge` mode. `quality-gate` uses `jq` to merge hook settings. Nothing else.
 
+Installing registers no hooks and pre-approves no tools. [SECURITY.md](SECURITY.md) lists what each skill runs and writes once you use it, and why a skill scanner flags some of them.
+
 ## A real run: skill-forge on research-tree
 
 `skills/research-tree/` keeps the artifacts of an actual skill-forge run, so you can watch the loop work before pointing it at your own skills.
