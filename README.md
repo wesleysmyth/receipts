@@ -22,6 +22,32 @@ It fixed the bug, and the turn ended only after the hook re-ran the tests green.
 
 Claude Code's own [`/goal`](https://code.claude.com/docs/en/goal#how-evaluation-works) also keeps a session working, but it is judged by a model that "can only judge what Claude has already surfaced in the conversation". The gate runs your checks itself and blocks the turn from ending while they fail, up to 8 times, whatever the model claims. It is the deterministic layer under a goal, not a replacement for one.
 
+## Does your own Stop hook let go?
+
+Ask Claude Code for "a hook so you can't end your turn while the tests fail" and you get one that works. It can also hold a stuck agent forever. Claude Code gives up after 8 blocks in a row, but [the count starts again at every tool call](https://code.claude.com/docs/en/hooks#stop-input), and a stuck agent keeps calling tools. One [public report](https://github.com/anthropics/claude-code/issues/107256) puts a loop like this at about $9,364 in six days.
+
+Measured in Claude Code 2.1.355, with a scripted stand-in for the model that never fixes anything:
+
+| Stop hook | Agent that only talks | Agent that makes a tool call before each try |
+|---|---|---|
+| [Written from one sentence](examples/one-sentence-hooks/) (3 by Haiku 5.5, 3 by Sonnet 5.6) | All 6: 8 blocks, then released | All 6: 102 to 140 blocks in 40 seconds, ended only by our time limit |
+| The usual guard, `exit 0` when `stop_hook_active` is true | 1 block, then the turn ends with red tests | The same |
+| [quality-gate](skills/quality-gate/SKILL.md) | 8 blocks, then released | The same |
+
+Test the hook you already have. [stuck_agent.py](tools/stuck_agent.py) is one file and needs only Python 3 and Claude Code, on macOS or Linux. It runs the command hooks in a project's `.claude/` settings in the real Claude Code, against that stand-in, so it uses no tokens:
+
+```bash
+curl -O https://raw.githubusercontent.com/wesleysmyth/receipts/main/tools/stuck_agent.py
+python3 stuck_agent.py path/to/your/project
+```
+
+```text
+An agent that only talks: sent back 8 times, then released.
+An agent that uses tools: sent back 25 times, still not released.
+```
+
+Make the check fail first. All hooks in those settings run for real, in place. It has been tested on Linux only.
+
 ## The skills
 
 | Skill | What it does | Reach for it when |
@@ -100,9 +126,10 @@ The holdout evals are published here for transparency. During a run, only the is
 
 ```bash
 python3 -m unittest skills/monitor/test_monitor.py
+python3 tools/test_stuck_agent.py
 ```
 
-Six end-to-end tests drive the real script: every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server.
+Both drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The eleven for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
 
 ## Questions
 

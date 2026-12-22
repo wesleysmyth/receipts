@@ -1,5 +1,5 @@
 {
   "name": "receipts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Stops the agent from ending a turn while your tests fail: the quality-gate skill sets up an AfterAgent hook in your project. Also includes five skills written for Claude Code and not yet tried with Gemini."
 }

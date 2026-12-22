@@ -90,7 +90,7 @@ In Gemini CLI, follow [references/gemini-cli.md](references/gemini-cli.md) inste
 - `/goal` conditions still carry their own cap clause ("or stop after 25 turns and paste the failures") - the goal judge only reads the transcript.
 - The gate is the deterministic layer under it: while `gate-on` exists, red checks block the stop whatever the model claims, up to 8 times in one turn.
 - **At the cap it lets go.** The last block tells the model to say the work is not done, and the gate stays armed for the next turn. With `-p` the exit code is still 0, so a pipeline must run the checks itself.
-- The script counts for itself because Claude Code's own cap (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`, 8) starts over whenever the model calls a tool: a stuck agent that keeps re-running the tests would never be released. To allow more than 8, raise `cap` and that variable together. Copilot CLI ends the turn after 8 on its own.
+- The script counts for itself because Claude Code's own cap (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`, 8) starts over whenever the model calls a tool: a stuck agent that keeps re-running the tests would never be released. To allow more than 8, raise `cap` and that variable together. Copilot CLI ends the turn after 8 on its own. If you change the script, [stuck_agent.py](https://github.com/wesleysmyth/receipts/blob/main/tools/stuck_agent.py) shows whether it still lets go in Claude Code; it uses no tokens.
 - Escape hatches: `/quality-gate off`, or delete `.claude/gate-on`.
 
 ## When NOT to use
