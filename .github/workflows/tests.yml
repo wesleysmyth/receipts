@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 6 * * 1" # a new Claude Code release can change what the README says about it
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: python3
+          - os: macos-latest
+            python: /usr/bin/python3 # Apple's own, years older than Homebrew's
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Both suites skip tests when these are missing, so their absence has to fail here.
+      - name: Install Claude Code and tmux
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          command -v tmux || { if [ "$RUNNER_OS" = macOS ]; then brew install tmux; else sudo apt-get install -y tmux; fi; }
+          claude --version
+          tmux -V
+          "$PYTHON" --version
+      - run: '"$PYTHON" -m unittest -v skills/monitor/test_monitor.py'
+      - run: '"$PYTHON" tools/test_stuck_agent.py -v' # the model is a stand-in: no login, no tokens

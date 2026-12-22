@@ -45,7 +45,7 @@ Pattern scanners flag some of these skills. [SkillSpector](https://github.com/NV
 | skill-forge | 37 | CAUTION | `git reset --hard`, in a sentence about avoiding it; the phrases "Resume previous session" and "without checking"; an example path to another skill |
 | workspace-standards | 21 | CAUTION | A mention of `.claude/rules/` |
 | research-tree, extract-approach | 0 | SAFE | Nothing |
-| `tools/stuck_agent.py` and its tests (not a skill, scanned from a folder of their own) | 55 | DO NOT INSTALL | It starts Claude Code with your environment, minus Claude's own variables, and points it at the stand-in. Its tests start it the same way |
+| `tools/stuck_agent.py` and its tests (not a skill, scanned from a folder of their own) | 65 | DO NOT INSTALL | It starts Claude Code with your environment, minus Claude's own variables, and points it at the stand-in. Its tests start it the same way, read the gate out of quality-gate's `SKILL.md`, and send the stand-in two requests with `curl` |
 
 To reproduce a row:
 

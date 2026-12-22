@@ -4,13 +4,15 @@
     python3 stuck_agent.py [project]
 
 For command hooks in the project's own .claude settings. Runs them in the real Claude Code, with a scripted
-stand-in for the model on 127.0.0.1, so it costs no tokens. The stand-in never fixes anything: it says it is done, gets sent back, and says so again. It
-does that twice, first with words only and then with one Read call before each try. The second run is the one
-that matters: Claude Code ends a turn after 8 blocks in a row, but every tool call starts that count again.
+stand-in for the model on 127.0.0.1, so it costs no tokens. The stand-in never fixes anything: it says it is
+done, gets sent back, and says so again. It does that twice, first with words only and then with one Read call
+before each try. The second run is the one that matters: Claude Code ends a turn after 8 blocks in a row, but
+every tool call starts that count again.
 
-Make the check fail first (and switch the gate on, if it has a switch). Every hook in the project's settings
-runs for real, in place, so use it only on a project you trust. Your own hooks and settings in ~/.claude, and
-plugins, are left out. Written for macOS and Linux.
+Make the check fail first (and switch the gate on, if it has a switch). Then run this again with the check
+passing: the hook should never block. Every hook in the project's settings runs for real, in place, so use it
+only on a project you trust. Your own hooks and settings in ~/.claude, and plugins, are left out. Tested on
+macOS and Linux.
 
 Exit code 0: it was blocked and got out, both times. 1: still held after 25 blocks, at least once. 2: no verdict
 (a run without a block, a hook that asks a model, or Claude Code could not run).
@@ -192,7 +194,8 @@ def main():
               "Count the blocks in the hook, and let go at a limit.")
         return 1
     if not all(blocks for blocks, _ in results):
-        print("\nNo verdict: the hook never blocked. Make its check fail first, and switch it on if it has a switch.")
+        print("\nThe hook never blocked. That is right if its check passes now. If not, it doesn't work or is switched off.\n"
+              "To see whether it lets a stuck agent go, make the check fail.")
         return 2
     return 0
 

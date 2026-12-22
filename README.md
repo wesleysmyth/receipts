@@ -1,5 +1,7 @@
 # receipts
 
+[![tests](https://github.com/wesleysmyth/receipts/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wesleysmyth/receipts/actions/workflows/tests.yml)
+
 Claude Code skills that make agents show their receipts.
 
 Coding agents say "done" before the work is. These skills replace "trust me" with checks: a hook that blocks a turn from ending on red tests, up to 8 times, a waiter that wakes a session when CI actually finishes, a loop that measures a skill before and after every edit, and a habit of writing down how a hard problem got solved. [STANDARDS.md](STANDARDS.md) is the philosophy on one page; the skills are how it gets enforced.
@@ -46,7 +48,9 @@ An agent that only talks: sent back 8 times, then released.
 An agent that uses tools: sent back 25 times, still not released.
 ```
 
-Make the check fail first. All hooks in those settings run for real, in place. It has been tested on Linux only.
+Make the check fail first. All hooks in those settings run for real, in place.
+
+Then run it again with the check passing. Now it should say that the hook never blocked. Two of the six hooks above [get that wrong on a Mac](examples/one-sentence-hooks/README.md#on-a-mac): they were written on Linux and call `timeout`, which macOS doesn't have, so they take passing tests for failing ones and block anyway.
 
 ## The skills
 
@@ -130,6 +134,8 @@ python3 tools/test_stuck_agent.py
 ```
 
 Both drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The eleven for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
+
+[GitHub runs both](.github/workflows/tests.yml) on Linux and macOS, on every push and once a week with the newest Claude Code. On the Mac they use the Python and bash that Apple ships.
 
 ## Questions
 

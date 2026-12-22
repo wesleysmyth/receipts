@@ -46,10 +46,13 @@ class StuckAgent(unittest.TestCase):
         # Taken out of SKILL.md, so a change there that breaks the limit fails here.
         text = SKILL.read_text()
         script = re.search(r"^ {3}```bash\n(.*?)^ {3}```", text, re.S | re.M).group(1)
-        gate = self.project / "gate.sh"
+        gate = self.project / ".claude/hooks/require-green.sh"
+        gate.parent.mkdir()
         gate.write_text(re.sub(r"(?m)^ {3}", "", script).replace("<CHECK_COMMAND>", "false"))
+        gate.chmod(0o755)
         (self.project / ".claude/gate-on").touch()
-        self.stop_hook('bash "$CLAUDE_PROJECT_DIR/gate.sh"')
+        # Started as published, by its #!/bin/bash line: on a Mac that is bash 3.2.
+        self.stop_hook("$CLAUDE_PROJECT_DIR/.claude/hooks/require-green.sh")
         done = self.run_it()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(done.stdout.count("sent back 8 times, then released"), 2)
