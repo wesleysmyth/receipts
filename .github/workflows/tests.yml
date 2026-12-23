@@ -40,3 +40,5 @@ jobs:
       - run: '"$PYTHON" -m unittest -v skills/monitor/test_monitor.py'
       - if: ${{ !cancelled() }} # one failing suite must not hide the other
         run: '"$PYTHON" tools/test_stuck_agent.py -v' # the model is a stand-in: no login, no tokens
+      - if: ${{ !cancelled() }}
+        run: '"$PYTHON" tools/test_directory_plugin.py -v && claude plugin validate --profile directory --strict plugins/proof-of-done'

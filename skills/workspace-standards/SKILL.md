@@ -60,5 +60,5 @@ Name the 3 project skills that would save the most hours, one line each: trigger
 - Mine evidence first: git log, CI, learnings, corrections
 - Manual sections: what/commands/conventions/failure modes/quality bar/escalation/knowledge
 - Criteria, not adjectives; one pattern per decision
-- AGENTS.md portable core + CLAUDE.md @import wrapper
+- AGENTS.md portable core + CLAUDE.md `@import` wrapper
 - Under 200 lines always-on; path-scoped rules for the rest

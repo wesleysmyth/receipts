@@ -1,0 +1,14 @@
+{
+  "name": "proof-of-done",
+  "displayName": "Proof of Done",
+  "version": "1.0.0",
+  "description": "Skills that make agents prove the work is done: a quality gate that blocks ending the turn while your checks fail, eval-driven skill tuning, parallel research, learnings notes, and project standards.",
+  "author": {
+    "name": "Wesley Smith",
+    "url": "https://github.com/wesleysmyth"
+  },
+  "homepage": "https://github.com/wesleysmyth/receipts/tree/main/plugins/proof-of-done",
+  "repository": "https://github.com/wesleysmyth/receipts",
+  "license": "MIT",
+  "keywords": ["quality-gate", "stop-hook", "evals", "skills", "verification"]
+}

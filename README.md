@@ -134,11 +134,14 @@ The holdout evals are published here for transparency. During a run, only the is
 ```bash
 python3 -m unittest skills/monitor/test_monitor.py
 python3 tools/test_stuck_agent.py
+python3 tools/test_directory_plugin.py
 ```
 
-Both drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The twelve for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
+The first two drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The twelve for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
 
-[GitHub runs both](.github/workflows/tests.yml) on Linux and macOS, on every push and once a week with the newest Claude Code. On the Mac they use the Python and bash that Apple ships.
+The third checks [plugins/proof-of-done](plugins/proof-of-done/), a copy of the five Markdown-only skills for Anthropic's plugin directory, which has a name and file rules of its own.
+
+[GitHub runs all three](.github/workflows/tests.yml) on Linux and macOS, on every push and once a week with the newest Claude Code. On the Mac they use the Python and bash that Apple ships.
 
 ## Questions
 

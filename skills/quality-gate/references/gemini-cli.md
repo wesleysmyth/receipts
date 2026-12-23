@@ -24,7 +24,7 @@ There are no `/quality-gate` commands here. Ask for the gate in words: "set up t
    { [ -f "$gate" ] && [ ! -L "$gate" ]; } || exit 0   # it gets written to, so never through a symlink
    cd "$root" || exit 0
    log="$(mktemp)"
-   # Braces: `!` and the redirect must cover the whole check chain, not just its first command.
+   # Braces: the ! and the redirect must cover the whole check chain, not just its first command.
    if ! { <CHECK_COMMAND>; } >"$log" 2>&1; then
      n="$(cat "$gate")"
      [[ "$n" =~ ^[1-9][0-9]{0,3}$ ]] || n=0   # never do arithmetic on unchecked text

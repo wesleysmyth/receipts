@@ -40,7 +40,7 @@ In Gemini CLI, follow [references/gemini-cli.md](references/gemini-cli.md) inste
    input=""; [ -t 0 ] || input="$(cat)"
    log="$(mktemp)"
    trap 'rm -f "$log"' EXIT
-   # Braces: `!` and the redirect must cover the whole check chain, not just its first command.
+   # Braces: the ! and the redirect must cover the whole check chain, not just its first command.
    if ! { <CHECK_COMMAND>; } >"$log" 2>&1; then
      n="$(head -c 8 "$gate")"
      [[ "$n" =~ ^[1-9][0-9]{0,3}$ ]] || n=0   # never do arithmetic on unchecked text
