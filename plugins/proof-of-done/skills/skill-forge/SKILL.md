@@ -1,11 +1,12 @@
 ---
 name: skill-forge
-description: Autonomous skill optimization using autoresearch-inspired loop — extracts binary evals from skill text, scores via 3-layer evaluation (structural, behavioral dry-run, adversarial), mutates one change at a time, keeps improvements, discards regressions, and loops until you say stop
+description: Measures and improves one skill in your project — extracts binary evals from the skill's text, scores via 3-layer evaluation (structural, behavioral dry-run, adversarial), then, once you agree, tries one change at a time on a git branch of its own, keeps improvements, and discards regressions
+disable-model-invocation: true
 ---
 
 # Skill Forge
 
-Skill Forge autonomously evaluates and improves Claude Code skills by adapting Karpathy's autoresearch methodology to prompt optimization. It extracts binary eval criteria from a target skill's own text, scores baseline performance across three layers (structural, behavioral dry-run, adversarial), then enters an experiment loop: analyze failures, form a hypothesis, mutate one thing, score, keep or discard. Guard rails pause for human input at inflection points — eval review before the first run, plateau detection when mutations stop helping, and holdout divergence when the skill starts overfitting its training evals.
+Skill Forge evaluates and improves Claude Code skills by adapting Karpathy's autoresearch methodology to prompt optimization. It extracts binary eval criteria from a target skill's own text, scores baseline performance across three layers (structural, behavioral dry-run, adversarial), then enters an experiment loop: analyze failures, form a hypothesis, mutate one thing, score, keep or discard. Guard rails pause for human input at inflection points — eval review before the first run, plateau detection when mutations stop helping, and holdout divergence when the skill starts overfitting its training evals.
 
 ```
 Extract evals → Review → Baseline → [Analyze → Hypothesize → Mutate → Score → Keep/Discard → Guard rails] → Deliver
@@ -29,17 +30,26 @@ Extract evals → Review → Baseline → [Analyze → Hypothesize → Mutate �
 |----------|---------|-------------|
 | Target skill | (required) | Name or path to SKILL.md to optimize |
 | `--budget N` | 20 | Max experiment iterations before pausing |
-| `--no-checkpoint` | false | Skip eval review checkpoint, run fully autonomous |
 | `--resume` | false | Resume previous session (see Resume Protocol) |
 | `--baseline-only` | false | Extract evals + run baseline score, don't mutate |
 
 **Skill resolution order:**
 1. `.claude/skills/{name}/SKILL.md` (project)
-2. `~/.claude/skills/{name}/SKILL.md`
-3. `~/.claude/commands/{name}.md`
-4. Treat as literal path
+2. A path inside the current project
+
+Work only on a skill inside the current project. If a path leads outside it, stop and say so: a change there would reach other projects too.
 
 Parse arguments at skill start. If no target skill is found at any resolved path, ask the user.
+
+## Ask before the first change
+
+Before you write the first file, tell the user:
+
+- which skill file will be edited, and in which repository
+- that every edit goes to the branch `skill-forge/{skill-name}`, and which branch they are on now
+- which files will be added next to the skill (Step 2.2)
+
+Start only when they agree. With `--baseline-only`, the skill itself stays unchanged: say so, and name the files.
 
 ---
 
@@ -147,8 +157,6 @@ K evals designated as holdout (not shown — scored by isolated subagent)
 Approve evals? [Approve / Edit / Adjust holdouts]
 ```
 
-**If `--no-checkpoint`:** Skip this step entirely and proceed directly to baseline scoring. The evals and scenarios are used as-is.
-
 **User actions:**
 - **Approve** — Proceed to Phase 1 (baseline scoring and experiment loop)
 - **Edit** — Add, remove, or modify training evals or scenarios. Re-display after edits.
@@ -162,7 +170,7 @@ Phase 1 is where the skill actually gets better. You score the unmodified skill 
 
 ### Step 1.1 — Setup
 
-The target skill must live in a git repository (a dotfiles or skills repo). All git operations happen in that repo. If the skill is not under git, stop and ask: the loop depends on commit and revert.
+The target skill must live in the current project's git repository. All git operations happen there. If the skill is not under git, stop and ask: the loop depends on commit and revert.
 
 1. **Create branch:** `git checkout -b skill-forge/{skill-name}` — all experiments live on this branch, keeping main clean
 2. **Create backup:** `cp {skill-dir}/SKILL.md {skill-dir}/SKILL.md.baseline` — safety net independent of git history
@@ -349,7 +357,7 @@ All files produced alongside the target skill:
 
 | File | Purpose |
 |------|---------|
-| `SKILL.md` | Improved version (in place) |
+| `SKILL.md` | Improved version, on the `skill-forge/{skill-name}` branch |
 | `SKILL.md.baseline` | Original backup |
 | `skill-forge-state.jsonl` | Full experiment history |
 | `skill-forge-worklog.md` | Human-readable narrative |
@@ -378,7 +386,7 @@ Note: artifacts are in the target skill's directory, not skill-forge's directory
 
 ### Step 2.4 — Git state
 
-All experiments on `skill-forge/{skill-name}` branch. User can merge, cherry-pick, or discard the branch.
+All experiments on `skill-forge/{skill-name}` branch. User can merge, cherry-pick, or discard the branch. Never merge on your own: ask, then switch back to the branch the user was on, and list the files from Step 2.2 that are still in the skill's directory, so that they can delete them.
 
 ---
 
@@ -401,7 +409,7 @@ Across sessions: the JSONL + worklog + evals files provide complete state. A new
 
 | Mistake | Fix |
 |---------|-----|
-| Running without reviewing evals first | Always review evals unless `--no-checkpoint` |
+| Running without reviewing evals first | Always review evals |
 | Too many evals (>10 training) | 6-8 training + 2-3 holdout is the sweet spot |
 | All evals in one layer | Distribute across structural, behavioral, adversarial |
 | Mutating multiple things at once | One hypothesis, one change, one experiment |
@@ -443,4 +451,3 @@ If any red flag triggers: pause, present to user, re-evaluate whether the curren
 - **Uses:** `general-purpose` subagents for simulation, scoring, and holdout evaluation
 - **Produces:** Improved SKILL.md + experiment artifacts in target skill directory
 - **Git:** Creates `skill-forge/{skill-name}` branch in the repo that holds the target skill
-- **Worked example:** `skills/research-tree/` in this repo holds the artifacts of a real run (baseline, evals, worklog, state log)

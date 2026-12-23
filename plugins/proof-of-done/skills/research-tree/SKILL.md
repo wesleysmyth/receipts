@@ -66,7 +66,7 @@ Parse the user's problem into **orthogonal research domains** — areas that can
 
 ### Step 2: SPAWN
 
-Launch all research agents **in parallel** using `run_in_background=true`.
+Tell the user how many agents you want to start and what each one looks into, and wait for their OK. Then launch all research agents **in parallel** using `run_in_background=true`.
 
 **Agent selection:**
 - Use `subagent_type=Explore` for codebase investigation
@@ -161,7 +161,7 @@ Write the final synthesis to a file (typically `tasks/<project>-plan.md`) and pr
 Each research agent should operate with maximum context clarity:
 
 1. **Worktree isolation** (when codebase research is needed):
-   - Create a read-only worktree per research branch
+   - Create a worktree per research branch in a folder inside the project, use it only for reading, and remove it when the branch is done
    - Agent's prompt includes only the relevant file paths
    - No cross-contamination from other branches
 

@@ -1,15 +1,20 @@
 """plugins/proof-of-done is the version for Anthropic's plugin directory.
 
-The directory takes scripts only from Verified organizations, and "receipts" is another plugin's name there.
-So that folder holds Markdown copies of five skills under a name of their own. These tests keep the copies
-the same as the originals, and keep out what the directory refuses.
+The directory takes scripts only from Verified organizations, "receipts" is another plugin's name there, and it
+refuses a plugin that makes lasting changes without a person's approval (it refused 1.0.0, which installed a hook
+and rewrote CLAUDE.md). So that folder holds three of the skills under a name of their own, built by
+directory_plugin.py. These tests keep it the same as what that script builds, and keep out what the directory refuses.
 """
 import json
 import pathlib
 import re
+import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import directory_plugin  # noqa: E402
+
 PLUGIN = ROOT / "plugins" / "proof-of-done"
 FILES = sorted(p for p in PLUGIN.rglob("*") if not p.is_dir())
 TEXTS = [p for p in FILES if p.suffix != ".png"]
@@ -28,13 +33,21 @@ def outside_fences(text):
 
 
 class DirectoryPlugin(unittest.TestCase):
-    def test_skills_are_copies_of_the_originals(self):
-        for copy in (PLUGIN / "skills").rglob("*.md"):
-            original = ROOT / copy.relative_to(PLUGIN)
-            self.assertEqual(copy.read_bytes(), original.read_bytes(), f"copy {original} to {copy}")
-        for skill in (PLUGIN / "skills").iterdir():
-            names = {p.name for p in (ROOT / "skills" / skill.name / "references").glob("*.md")}
-            self.assertEqual({p.name for p in (skill / "references").glob("*.md")}, names, f"references of {skill.name}")
+    def test_skills_are_what_the_script_builds(self):
+        files = {p.relative_to(PLUGIN / "skills").as_posix(): p.read_text("utf-8") for p in FILES if PLUGIN / "skills" in p.parents}
+        self.assertEqual(files, directory_plugin.build(), "run python3 tools/directory_plugin.py")
+
+    def test_no_lasting_change_without_a_person(self):
+        for path in TEXTS:
+            for number, line in enumerate(path.read_text("utf-8").splitlines(), 1):
+                if path.name == "README.md" and ("no hooks" in line or "changes no settings" in line):
+                    continue
+                self.assertNotRegex(line, r"(?i)~/|settings\.json|\bhooks?\b|CLAUDE\.md|AGENTS\.md|\bplugin install|marketplace|fully autonomous|no-checkpoint",
+                                    f"{path}:{number}")
+        for skill in ("skill-forge", "extract-approach"):  # these write files, so only a person starts them
+            front = (PLUGIN / "skills" / skill / "SKILL.md").read_text("utf-8").split("---")[1]
+            self.assertIn("\ndisable-model-invocation: true\n", front, skill)
+        self.assertIn("wait for their OK", (PLUGIN / "skills" / "research-tree" / "SKILL.md").read_text("utf-8"))
 
     def test_only_files_the_directory_accepts(self):
         for path in FILES:

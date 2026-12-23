@@ -1,11 +1,12 @@
 ---
 name: extract-approach
-description: Use after solving any non-trivial problem - debugging that took real reasoning, architecture decisions, tricky builds, gnarly migrations. Documents the approach as a repo-local learnings note a less capable model can replicate cold. Also fires on "write this up", "capture this approach", "how did we solve this".
+description: Writes up a hard solve - debugging that took real reasoning, architecture decisions, tricky builds, gnarly migrations - as one learnings note in the project that a less capable model can replicate cold.
+disable-model-invocation: true
 ---
 
 # Extract Approach
 
-Record the reasoning while it is still in context. A solution without its learnings note is unfinished work - the solve evaporates when the session ends, the note compounds forever.
+Record the reasoning while it is still in context. The solve evaporates when the session ends, the note stays with the code.
 
 ## Scope Gate
 
@@ -33,7 +34,7 @@ Trivial fixes earn no note: typos, renames, one-liners, config toggles, anything
    ```
 
 3. Write for a weaker model reading it cold: name the files, name the commands, no "as discussed above".
-4. If the rule generalizes across projects, also copy it to wherever you keep cross-project notes. The repo note stays either way.
+4. Show the user the note and its path. Write nothing outside the project.
 
 ## When NOT to use
 
@@ -43,11 +44,11 @@ Trivial fixes earn no note: typos, renames, one-liners, config toggles, anything
 
 ## Why repo-local
 
-The note travels with the repo: every future session, any model, any harness reads it from the working tree without a notes system, MCP servers, or memory. **Why:** repo files reach models that nothing else reaches.
+The note is an ordinary file in the repo: anyone who works there can read it, review it in a pull request, or delete it. Nothing loads it by itself.
 
 ## Quick Reference
 
-- Non-trivial solve → learnings note before moving on
+- Non-trivial solve → learnings note
 - One page max, one problem per note
 - Evidence pasted, reusable rule stated once
-- Cross-project rule → also copy it to your cross-project notes
+- One file, inside the project

@@ -139,7 +139,7 @@ python3 tools/test_directory_plugin.py
 
 The first two drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The twelve for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
 
-The third checks [plugins/proof-of-done](plugins/proof-of-done/), a copy of the five Markdown-only skills for Anthropic's plugin directory, which has a name and file rules of its own.
+The third checks [plugins/proof-of-done](plugins/proof-of-done/), a version of three skills for Anthropic's plugin directory, which has a name and rules of its own. [tools/directory_plugin.py](tools/directory_plugin.py) builds it and lists every difference.
 
 [GitHub runs all three](.github/workflows/tests.yml) on Linux and macOS, on every push and once a week with the newest Claude Code. On the Mac they use the Python and bash that Apple ships.
 
