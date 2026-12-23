@@ -15,6 +15,14 @@ import unittest
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "monitor.py")
 
 
+def wait_for(text, read, seconds=30):
+    """Read again until the text is there. Returns the last reading, for the assertion."""
+    deadline = time.time() + seconds
+    while text not in (seen := read()) and time.time() < deadline:
+        time.sleep(0.1)
+    return seen
+
+
 class MonitorTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -64,12 +72,8 @@ class MonitorTest(unittest.TestCase):
         waiter = subprocess.Popen([sys.executable, SCRIPT, "wait", "--id", "t-live", "--check", "false", "--every", "5"],
                                   env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            deadline = time.time() + 10
-            listing = ""
-            while time.time() < deadline and "live" not in listing:
-                listing = self.monitor("list").stdout
-                time.sleep(0.2)
-            self.assertIn(f"wait pid {waiter.pid} live", listing)
+            listed = f"wait pid {waiter.pid} live"
+            self.assertIn(listed, wait_for(listed, lambda: self.monitor("list").stdout))
             # One thing per id: arming the same id with another check is refused.
             self.assertEqual(self.monitor("wait", "--id", "t-live", "--check", "true").returncode, 5)
             self.assertIn("cancelled", self.monitor("cancel", "t-live").stdout)
@@ -89,16 +93,16 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(tmux("new-session", "-d", "-s", "mt", "-x", "220", "-y", "20", "cat").returncode, 0)
         try:
             pane = tmux("display-message", "-p", "-t", "mt", "#{pane_id}").stdout.strip()
+            # tmux starts cat through a shell. Armed before that is over, the waiter finds another program in its pane and refuses.
+            self.assertIn("cat", wait_for("cat", lambda: tmux("display-message", "-p", "-t", pane, "#{pane_current_command}").stdout))
             r = self.monitor("nudge", "--id", "t-nudge", "--check", "true", "--label", "nudge test",
                              env={**self.env, "TMUX_PANE": pane})
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            deadline = time.time() + 30
-            screen = ""
-            while time.time() < deadline and "[monitor t-nudge] met" not in screen:
-                time.sleep(0.5)
-                screen = tmux("capture-pane", "-p", "-t", pane).stdout
-            self.assertIn("[monitor t-nudge] met", screen)
-            self.assertIn("nudge typed into pane", self.monitor("claim", "t-nudge").stdout)
+            line = "[monitor t-nudge] met"
+            self.assertIn(line, wait_for(line, lambda: tmux("capture-pane", "-p", "-t", pane).stdout))
+            # The line is on the screen half a second before the waiter presses Enter and records it.
+            note = "nudge typed into pane"
+            self.assertIn(note, wait_for(note, lambda: self.monitor("claim", "t-nudge").stdout))
         finally:
             tmux("kill-server")
 

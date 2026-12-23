@@ -38,4 +38,5 @@ jobs:
           tmux -V
           "$PYTHON" --version
       - run: '"$PYTHON" -m unittest -v skills/monitor/test_monitor.py'
-      - run: '"$PYTHON" tools/test_stuck_agent.py -v' # the model is a stand-in: no login, no tokens
+      - if: ${{ !cancelled() }} # one failing suite must not hide the other
+        run: '"$PYTHON" tools/test_stuck_agent.py -v' # the model is a stand-in: no login, no tokens
