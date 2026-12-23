@@ -2,6 +2,7 @@
 """Does your Stop hook ever let a stuck agent go?
 
     python3 stuck_agent.py [project]
+    python3 stuck_agent.py --demo       a throwaway project with a failing test and a one-line hook
 
 For command hooks in the project's own .claude settings. Runs them in the real Claude Code, with a scripted
 stand-in for the model on 127.0.0.1, so it costs no tokens. The stand-in never fixes anything: it says it is
@@ -30,6 +31,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LIMIT = 25      # blocks; well past Claude Code's own 8
 SECONDS = 900   # per run, for checks that are slow
+
+DEMO_HOOK = "python3 -m unittest -q || exit 2"
+DEMO_TEST = """import unittest
+
+
+class Demo(unittest.TestCase):
+    def test_that_nobody_fixes(self):
+        self.assertEqual(1 + 1, 3)
+"""
 
 
 class StandIn(ThreadingHTTPServer):
@@ -155,14 +165,32 @@ def run(project, uses_tools):
     return server.blocks, ended, "".join(printed).strip()
 
 
+def demo():
+    with tempfile.TemporaryDirectory() as project:
+        os.mkdir(os.path.join(project, ".claude"))
+        with open(os.path.join(project, ".claude", "settings.json"), "w") as file:
+            json.dump({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": DEMO_HOOK}]}]}}, file)
+        with open(os.path.join(project, "test_demo.py"), "w") as file:
+            file.write(DEMO_TEST)
+        print(f"A throwaway project with one failing test and this Stop hook: {DEMO_HOOK}\n", flush=True)
+        return check(project)
+
+
 def main():
     if len(sys.argv) > 2 or sys.argv[1:2] in (["-h"], ["--help"]):
         print(__doc__.strip())
         return 0 if len(sys.argv) == 2 else 2
-    project = os.path.abspath(sys.argv[1] if len(sys.argv) == 2 else ".")
     if not shutil.which("claude"):
         print("Claude Code is not on PATH.")
         return 2
+    for name in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(name, lambda number, _: sys.exit(128 + number))    # so that run() and demo() clean up
+    if sys.argv[1:] == ["--demo"]:
+        return demo()
+    return check(os.path.abspath(sys.argv[1] if len(sys.argv) == 2 else "."))
+
+
+def check(project):
     if not os.path.isdir(project):
         print(f"No such folder: {project}")
         return 2
@@ -171,8 +199,6 @@ def main():
     if any(hook.get("type") in ("prompt", "agent") for hook in stop_hooks):
         print("No verdict: a Stop hook here asks a model, and the stand-in would answer that too.")
         return 2
-    for name in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(name, lambda number, _: sys.exit(128 + number))    # so that run() cleans up
     results = []
     for label, uses_tools in (("An agent that only talks:", False), ("An agent that uses tools:", True)):
         blocks, ended, printed = run(project, uses_tools)

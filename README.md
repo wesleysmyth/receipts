@@ -36,19 +36,22 @@ Measured in Claude Code 2.1.355, with a scripted stand-in for the model that nev
 | The usual guard, `exit 0` when `stop_hook_active` is true | 1 block, then the turn ends with red tests | The same |
 | [quality-gate](skills/quality-gate/SKILL.md) | 8 blocks, then released | The same |
 
-Test the hook you already have. [stuck_agent.py](tools/stuck_agent.py) is one file and needs only Python 3 and Claude Code, on macOS or Linux. It runs the command hooks in a project's `.claude/` settings in the real Claude Code, against that stand-in, so it uses no tokens:
+See it happen, then test the hook you already have. [stuck_agent.py](tools/stuck_agent.py) is one file and needs only Python 3 and Claude Code, on macOS or Linux. It runs the command hooks in a project's `.claude/` settings in the real Claude Code, against that stand-in, so it needs no login and uses no tokens:
 
 ```bash
 curl -O https://raw.githubusercontent.com/wesleysmyth/receipts/main/tools/stuck_agent.py
-python3 stuck_agent.py path/to/your/project
+python3 stuck_agent.py --demo                  # a throwaway project with a failing test: about 10 seconds
+python3 stuck_agent.py path/to/your/project    # your own hooks
 ```
+
+The demo has a one-line hook, `python3 -m unittest -q || exit 2`, and prints:
 
 ```text
 An agent that only talks: sent back 8 times, then released.
 An agent that uses tools: sent back 25 times, still not released.
 ```
 
-Make the check fail first. All hooks in those settings run for real, in place.
+In your own project, make the check fail first. All hooks in those settings run for real, in place.
 
 Then run it again with the check passing. Now it should say that the hook never blocked. Two of the six hooks above [get that wrong on a Mac](examples/one-sentence-hooks/README.md#on-a-mac): they were written on Linux and call `timeout`, which macOS doesn't have, so they take passing tests for failing ones and block anyway.
 
@@ -133,7 +136,7 @@ python3 -m unittest skills/monitor/test_monitor.py
 python3 tools/test_stuck_agent.py
 ```
 
-Both drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The eleven for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
+Both drive the real scripts end to end. The six for `monitor` cover every exit code, claim, list and cancel, and a nudge typed into a throwaway pane on a private tmux server. The twelve for `stuck_agent.py` start the real Claude Code wherever a verdict depends on it, once with the hook exactly as [quality-gate](skills/quality-gate/SKILL.md) publishes it.
 
 [GitHub runs both](.github/workflows/tests.yml) on Linux and macOS, on every push and once a week with the newest Claude Code. On the Mac they use the Python and bash that Apple ships.
 

@@ -42,6 +42,15 @@ class StuckAgent(unittest.TestCase):
         self.assertRegex(done.stdout, r"only talks: +sent back 8 times, then released")
         self.assertRegex(done.stdout, r"uses tools: +sent back 25 times, still not released")
 
+    def test_the_demo_needs_no_project_and_leaves_none_behind(self):
+        # The first thing a visitor runs: it has to show the difference between the two lines by itself.
+        done = subprocess.run([sys.executable, str(HERE / "stuck_agent.py"), "--demo"], capture_output=True, text=True,
+                              timeout=170, cwd=self.project, env={**os.environ, "TMPDIR": str(self.project)})
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertRegex(done.stdout, r"only talks: +sent back 8 times, then released")
+        self.assertRegex(done.stdout, r"uses tools: +sent back 25 times, still not released")
+        self.assertEqual(list(self.project.rglob("test_demo.py")), [])
+
     def test_the_published_gate_lets_go(self):
         # Taken out of SKILL.md, so a change there that breaks the limit fails here.
         text = SKILL.read_text()
